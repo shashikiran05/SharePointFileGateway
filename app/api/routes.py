@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.utils.logger import logger
 from app.services.file_service import FileService
 from app.schemas.file_schema import FileListResponse
+from fastapi import APIRouter, Query
 
 router = APIRouter()
 
@@ -44,10 +45,11 @@ def greet():
 
 
 @router.get("/files", response_model=FileListResponse)
-def get_files():
-    logger.info("Files API called")
+def get_files(path: str = Query(default="")):
 
-    items = file_service.list_files_and_folders()
+    logger.info(f"Files API called for path: {path}")
+
+    items = file_service.list_files_and_folders(path)
 
     return {
         "success": True,
