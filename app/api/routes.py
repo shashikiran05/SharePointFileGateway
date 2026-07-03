@@ -1,7 +1,12 @@
 from fastapi import APIRouter
+
 from app.utils.logger import logger
+from app.services.file_service import FileService
+from app.schemas.file_schema import FileListResponse
 
 router = APIRouter()
+
+file_service = FileService()
 
 
 @router.get("/")
@@ -19,6 +24,7 @@ def health():
         "status": "Healthy"
     }
 
+
 @router.get("/about")
 def about():
     logger.info("About API called")
@@ -34,4 +40,17 @@ def greet():
     logger.info("Greet API called")
     return {
         "message": "Welcome Shashi!"
+    }
+
+
+@router.get("/files", response_model=FileListResponse)
+def get_files():
+    logger.info("Files API called")
+
+    items = file_service.list_files_and_folders()
+
+    return {
+        "success": True,
+        "count": len(items),
+        "data": items
     }
